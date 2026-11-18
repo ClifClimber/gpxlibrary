@@ -40,6 +40,6 @@
       try { localStorage.setItem(KEY, e.type === 'overlayadd' ? '1' : '0'); } catch {}
       draw();
     });
-    return { set(l) { lls = l || []; draw(); }, clear() { lls = []; layer.clearLayers(); } };
+    return { set(l) { lls = l || []; map.whenReady(draw); }, clear() { lls = []; layer.clearLayers(); } };
   };
 })();
