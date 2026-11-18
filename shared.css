@@ -570,3 +570,9 @@ body.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1
   .web-notice .wn-more { display: none; }
   .web-notice .btn { flex-shrink: 0; padding: 4px 10px; font-size: 12px; }
 }
+
+/* Map layer «Sentido de la ruta» (dir-arrows.js) */
+.dir-arrow svg { display: block; overflow: visible; }
+.dir-arrow svg { transform-origin: 50% 50%; }
+.dir-arrow rect { fill: #fff; stroke: #0f172a; stroke-width: 1.4; }
+.dir-arrow path { fill: none; stroke: #0f172a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
