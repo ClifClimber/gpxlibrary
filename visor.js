@@ -172,7 +172,8 @@ try { const s = localStorage.getItem('visor-base-layer'); if (tileLayers[s]) bas
 tileLayers[baseName].addTo(map);
 map.on('baselayerchange', e => { try { localStorage.setItem('visor-base-layer', e.name); } catch {} });
 map.on('moveend', () => applyFiltersMap());
-L.control.layers(tileLayers, null, { position:'topright', collapsed:true }).addTo(map);
+const layersCtl = L.control.layers(tileLayers, null, { position:'topright', collapsed:true }).addTo(map);
+const dirArrows = gpxDirArrows(map, layersCtl);   // overlay «Sentido de la ruta» on the active route
 L.control.zoom({ position:'topright' }).addTo(map);
 
 // Padding that keeps fitted bounds clear of the floating panels
@@ -550,6 +551,7 @@ function initDualSlider(minId, maxId, fillId, labelId, lo, hi, step, unit, onCha
 function dropActiveVisuals() {
   if (active) { active.layer.remove(); active.casing.remove(); }
   active = null;
+  dirArrows.clear();
 }
 async function activateTrack(id, fitMap) {
   clearTimeout(mpcTimer); hideMapCard(); clearHoverLines(); hoverId = null;
@@ -565,6 +567,7 @@ async function activateTrack(id, fitMap) {
   lines.casing.setStyle({ weight:6, opacity:0.60 }); lines.layer.setStyle({ weight:3.5, opacity:1 });
   lines.casing.addTo(map); lines.layer.addTo(map); lines.layer.bringToFront();
   active = { item, ...lines };
+  dirArrows.set(item.line);
   fillDetailHeader(item, color);
   if (fitMap && item.bounds) fitTo(L.latLngBounds(item.bounds[0], item.bounds[1]));
   markActiveRow();
@@ -573,7 +576,7 @@ async function activateTrack(id, fitMap) {
     const full = await fetch(`/api/tracks/${id}`).then(r => r.ok ? r.json() : null);
     if (seq !== activeSeq || !full) return;
     const pts = full.points || [];
-    if (pts.length > 1) { active.layer.setLatLngs(pts.map(p => [p[0], p[1]])); active.casing.setLatLngs(pts.map(p => [p[0], p[1]])); }
+    if (pts.length > 1) { active.layer.setLatLngs(pts.map(p => [p[0], p[1]])); active.casing.setLatLngs(pts.map(p => [p[0], p[1]])); dirArrows.set(pts.map(p => [p[0], p[1]])); }
     active.points = pts;
     showProfile({ points: pts }, color);
   } catch { if (seq === activeSeq) showProfile({ points: [] }, color); }
