@@ -24,17 +24,17 @@ node scripts/storage-setup.js        # primera vez: secretos de Garage en .env, 
 docker compose up -d --build         # → http://localhost:8081 (APP_PORT en .env para cambiarlo)
 ```
 
-Para actualizar una instalación que ya tiene datos, en Windows, usa el script de PowerShell (o haz doble clic en `desplegar.cmd`):
+Para actualizar una instalación que ya tiene datos, en Windows, usa el script de PowerShell:
 
 ```powershell
-.\desplegar.cmd                # copia de la base de datos, construye, arranca y comprueba
-.\desplegar.cmd -Actualizar    # igual, trayendo antes origin/main
-.\desplegar.cmd -Comprobar     # solo muestra qué hay en marcha y qué se desplegaría
-.\desplegar.cmd -Volver        # vuelve a la imagen anterior
-.\desplegar.cmd -Primera       # primera instalación, sin datos
+.\scripts\desplegar.ps1                # copia de la base de datos, construye, arranca y comprueba
+.\scripts\desplegar.ps1 -Actualizar    # igual, trayendo antes origin/main
+.\scripts\desplegar.ps1 -Comprobar     # solo muestra qué hay en marcha y qué se desplegaría
+.\scripts\desplegar.ps1 -Volver        # vuelve a la imagen anterior
+.\scripts\desplegar.ps1 -Primera       # primera instalación, sin datos
 ```
 
-`desplegar.cmd` llama a `scripts\desplegar.ps1` sin cambiar la política de ejecución de Windows.
+Si Windows no permite ejecutar scripts, usa `powershell -ExecutionPolicy Bypass -File .\scripts\desplegar.ps1`.
 
 Si la versión nueva no arranca, vuelve sola a la anterior. Las 5 últimas copias quedan en `data/backups/deploy/` (formato `pg_dump`; se restauran con `pg_restore`, no desde Admin). No incluyen los GPX ni las fotos, que siguen en sus volúmenes de Docker. Volver atrás no deshace los cambios de la base de datos.
 
