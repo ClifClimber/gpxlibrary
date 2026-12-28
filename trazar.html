@@ -64,6 +64,11 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 .place-item:hover { background: var(--soft); }
 .place-item small { display: block; color: var(--muted); font-size: 11px; }
 
+#place-box.marked #place-input { padding-right: 34px; }
+#place-clear { display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border: none; border-radius: 8px; background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; }
+#place-clear:hover { background: var(--soft); color: var(--ink); }
+#place-box.marked #place-clear { display: block; }
+
 /* ── Perfil ── */
 #profile {
   position: absolute; z-index: 500; left: calc(var(--panel-w) + var(--gap) * 2); right: var(--gap); bottom: var(--gap);
@@ -83,6 +88,9 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 .vtx-trim { cursor: pointer; border-style: dashed; }
 .wpt-pin { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #f59e0b; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; }
 .wpt-pin span { transform: rotate(45deg); color: #fff; font: 800 11px Inter, sans-serif; }
+.place-pin svg { display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.leaflet-tooltip.place-tip { background: var(--surface); color: var(--ink); border: none; border-radius: 8px; box-shadow: var(--shadow); font: 600 12px Inter, sans-serif; padding: 4px 9px; }
+.leaflet-tooltip.place-tip::before { display: none; }
 .wpt-list { display: flex; flex-direction: column; gap: 4px; }
 .wpt-item { display: flex; align-items: center; gap: 6px; }
 .wpt-item .wpt-n { width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: #f59e0b; color: #fff; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -149,6 +157,7 @@ body { display: flex; flex-direction: column; overflow: hidden; }
         <span class="p-lbl">Ir a un lugar</span>
         <div id="place-box">
           <input class="input" id="place-input" placeholder="Buscar pueblo, pico, refugio…" autocomplete="off">
+          <button type="button" id="place-clear" title="Quitar la marca del mapa" aria-label="Quitar la marca del mapa">✕</button>
           <div id="place-results"></div>
         </div>
       </div>
@@ -876,9 +885,33 @@ window.addEventListener('resize', () => drawProfile());
 (function () {
   const inp = $('place-input'), box = $('place-results');
   let timer = null, results = [];
+  // Mark of the place found: only a visual aid, never saved with the route. It is not
+  // interactive, so clicks go through it and you can draw right on the place.
+  const placeMk = L.marker([0, 0], {
+    interactive: false, keyboard: false, zIndexOffset: 1000,
+    icon: L.divIcon({
+      className: 'place-pin', iconSize: [30, 40], iconAnchor: [15, 39], tooltipAnchor: [0, -38],
+      html: '<svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 39 15 39s14-14 14-24.2C29 7.2 22.7 1 15 1z" fill="#7c3aed" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>',
+    }),
+  });
+  function markPlace(r) {
+    const name = r.display_name.split(',')[0];
+    placeMk.unbindTooltip().setLatLng([+r.lat, +r.lon]).addTo(map)
+      .bindTooltip(esc(name), { permanent: true, direction: 'top', className: 'place-tip' });
+    inp.value = name;
+    box.parentElement.classList.add('marked');
+  }
+  function unmarkPlace() {
+    placeMk.remove();
+    box.parentElement.classList.remove('marked');
+  }
+  $('place-clear').addEventListener('click', () => {
+    clearTimeout(timer); inp.value = ''; box.classList.remove('open'); unmarkPlace(); inp.focus();
+  });
   inp.addEventListener('input', () => {
     clearTimeout(timer);
     const q = inp.value.trim();
+    if (!q) unmarkPlace();
     if (q.length < 3) { box.classList.remove('open'); return; }
     timer = setTimeout(async () => {
       try {
@@ -898,13 +931,18 @@ window.addEventListener('resize', () => drawProfile());
       const [s, n, w, ea] = r.boundingbox.map(Number);
       map.fitBounds([[s, w], [n, ea]], { maxZoom: 15, ...fitPad() });
     } else map.setView([+r.lat, +r.lon], 14);
+    markPlace(r);
     box.classList.remove('open'); inp.blur();
   });
   inp.addEventListener('blur', () => setTimeout(() => box.classList.remove('open'), 150));
 })();
 
 function fitPad() {
-  if (window.innerWidth <= 760) return { padding: [30, 30] };
+  if (window.innerWidth <= 760) {
+    // Phones: the panel (and the profile above it) covers the lower part of the map
+    const cover = $($('profile').classList.contains('visible') ? 'profile' : 'panel').getBoundingClientRect().top;
+    return { paddingTopLeft: [30, 50], paddingBottomRight: [30, $('map').getBoundingClientRect().bottom - cover + 15] };
+  }
   const left = $('panel').getBoundingClientRect().right + 30;
   const bottom = $('profile').classList.contains('visible') ? 160 : 40;
   return { paddingTopLeft: [left, 40], paddingBottomRight: [70, bottom] };
