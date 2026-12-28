@@ -2,7 +2,7 @@
 
 ## Sin publicar
 
-- **Script de despliegue en Docker Desktop** (`node scripts/deploy.js` o doble clic en `desplegar.cmd`): copia la base de datos, construye la imagen, arranca, comprueba salud y número de rutas, y vuelve sola a la versión anterior si algo falla
+- **Script de despliegue en Docker Desktop** (`scripts/desplegar.ps1` en PowerShell, o doble clic en `desplegar.cmd`): copia la base de datos, construye la imagen, arranca, comprueba salud y número de rutas, y vuelve sola a la versión anterior si algo falla
 
 ---
 
