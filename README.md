@@ -24,6 +24,20 @@ node scripts/storage-setup.js        # primera vez: secretos de Garage en .env, 
 docker compose up -d --build         # → http://localhost:8081 (APP_PORT en .env para cambiarlo)
 ```
 
+Para actualizar una instalación que ya tiene datos, en Windows, usa el script de PowerShell (o haz doble clic en `desplegar.cmd`):
+
+```powershell
+.\desplegar.cmd                # copia de la base de datos, construye, arranca y comprueba
+.\desplegar.cmd -Actualizar    # igual, trayendo antes origin/main
+.\desplegar.cmd -Comprobar     # solo muestra qué hay en marcha y qué se desplegaría
+.\desplegar.cmd -Volver        # vuelve a la imagen anterior
+.\desplegar.cmd -Primera       # primera instalación, sin datos
+```
+
+`desplegar.cmd` llama a `scripts\desplegar.ps1` sin cambiar la política de ejecución de Windows.
+
+Si la versión nueva no arranca, vuelve sola a la anterior. Las 5 últimas copias quedan en `data/backups/deploy/` (formato `pg_dump`; se restauran con `pg_restore`, no desde Admin). No incluyen los GPX ni las fotos, que siguen en sus volúmenes de Docker. Volver atrás no deshace los cambios de la base de datos.
+
 La aplicación del contenedor usa siempre PostgreSQL y S3, así que antes los datos deben estar ahí (Admin → «Motor de base de datos» y «Almacén de GPX», o `db-copy.js --to postgres` y `blob-copy.js --to s3`). Sus copias de seguridad, logs, caché OSM y ajustes (token de Wikiloc, clave IBP) se guardan en el volumen `appdata`; para llevar los ajustes actuales: `docker cp osm-settings.json gpxlibrary-app:/app/data/`.
 
 Al arrancar se abre el navegador; con `NO_OPEN=1` no se abre. Se hace también una copia de seguridad diaria automática si aún no hay una de hoy.
