@@ -16,7 +16,7 @@ npm test
 docker compose up -d
 
 # Deploy this working copy to Docker Desktop: pg_dump → build → up → verify, automatic return to the previous image on failure
-# (desplegar.cmd = double click). Works in PowerShell 5.1 and 7: keep the UTF-8 BOM and no double quotes in native arguments.
+# Works in PowerShell 5.1 and 7: keep the UTF-8 BOM and no double quotes in native arguments.
 # Never deletes volumes nor restores the database
 powershell -ExecutionPolicy Bypass -File scripts/desplegar.ps1 [-Actualizar] [-Forzar] | -Comprobar | -Volver | -Primera
 

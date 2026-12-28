@@ -19,7 +19,6 @@ gpxlibrary/
 ├── config.js           Lee .env: DB_DRIVER (sqlite|postgres), DATABASE_URL, SQLITE_PATH
 ├── docker-compose.yml  app (esta imagen) + PostgreSQL 17/PostGIS 3.5 (db) + Garage S3 (storage)
 ├── Dockerfile          Imagen de la app: Node 24, sin estado, datos en el volumen appdata
-├── desplegar.cmd       Doble clic en Windows → scripts/desplegar.ps1
 ├── .dockerignore       Nunca en la imagen: data/, TracksGps/, .env, tokens
 ├── .env                NO en git — motor activo y contraseña de PostgreSQL
 ├── catalog-data.js     AUTO-GENERADO — const CATALOG = [...]
