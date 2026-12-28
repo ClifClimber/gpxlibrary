@@ -19,6 +19,7 @@ gpxlibrary/
 ├── config.js           Lee .env: DB_DRIVER (sqlite|postgres), DATABASE_URL, SQLITE_PATH
 ├── docker-compose.yml  app (esta imagen) + PostgreSQL 17/PostGIS 3.5 (db) + Garage S3 (storage)
 ├── Dockerfile          Imagen de la app: Node 24, sin estado, datos en el volumen appdata
+├── desplegar.cmd       Doble clic en Windows → scripts/deploy.js
 ├── .dockerignore       Nunca en la imagen: data/, TracksGps/, .env, tokens
 ├── .env                NO en git — motor activo y contraseña de PostgreSQL
 ├── catalog-data.js     AUTO-GENERADO — const CATALOG = [...]
@@ -47,6 +48,7 @@ gpxlibrary/
 │   ├── store.js                Almacén inmutable: clave {uid}.gpx, putFile/readTrackFile/deleteTrackFile, sha256
 │   ├── storage-setup.js        Configura Garage: secretos en .env, buckets y clave
 │   ├── docker.js               Localiza docker (instalación global o por usuario)
+│   ├── deploy.js               Despliegue en Docker Desktop: copia, construye, arranca, comprueba y vuelve atrás si falla
 │   ├── export-folders.js       Copia Actividad/Sierra/Nombre.gpx en una carpeta elegida
 │   ├── export-catalog.js       BD → catalog-data.js (con simplificación de puntos)
 │   ├── build-catalog.js        GPX → catalog-data.js (sin BD, modo legacy)

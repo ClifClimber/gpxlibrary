@@ -6,6 +6,7 @@
     "start": "node server.js",
     "start-basic": "npx http-server . -p 8080 -o --cors",
     "dev": "node server.js",
+    "deploy": "node scripts/deploy.js",
     "db:import": "node scripts/import-from-temp.js",
     "db:export-folders": "node scripts/export-folders.js --dest",
     "db:copy-to-postgres": "node scripts/db-copy.js --to postgres",
